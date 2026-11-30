@@ -1,0 +1,118 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (type-check, Simplex, auditoria)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Instalar dependências
+        run: npm ci
+      - name: Type-check
+        run: npm run typecheck
+      - name: Auto-teste do solver Simplex
+        run: npm run test:strategies
+      - name: Auditoria de dependências (shift-left security)
+        run: npm audit --omit=dev --audit-level=high
+
+  database:
+    name: Schema SQL (PostgreSQL efêmero)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: cofrinhoxp
+          POSTGRES_USER: cofrinhoxp
+          POSTGRES_PASSWORD: ci_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U cofrinhoxp -d cofrinhoxp"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://cofrinhoxp:ci_password@127.0.0.1:5432/cofrinhoxp
+    defaults:
+      run:
+        working-directory: ./backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - name: Aplicar schema.sql
+        run: npm run db:init
+      - name: Validar função, trigger, procedure e view
+        run: npm run test:db
+
+  mobile:
+    name: Mobile (type-check)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+
+  docker:
+    name: Imagem Docker e docker-compose
+    runs-on: ubuntu-latest
+    needs: [backend, database]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Build da imagem com metadados de release (DORA)
+        run: |
+          docker build ./backend \
+            --build-arg APP_VERSION=1.0.0 \
+            --build-arg BUILD_SHA="${GITHUB_SHA}" \
+            --build-arg COMMIT_TIMESTAMP="$(git log -1 --format=%cI)" \
+            -t cofrinhoxp-backend:${GITHUB_SHA}
+      - name: Subir stack e checar saúde
+        env:
+          JWT_SECRET: ci-secret-with-more-than-sixteen-chars
+          POSTGRES_PASSWORD: ci_password
+        run: |
+          docker compose up -d --build
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3000/health; then exit 0; fi
+            sleep 2
+          done
+          docker compose logs
+          exit 1
+      - name: Encerrar stack
+        if: always()
+        run: docker compose down -v

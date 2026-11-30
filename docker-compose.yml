@@ -1,0 +1,44 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: cofrinhoxp-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: cofrinhoxp
+      POSTGRES_USER: cofrinhoxp
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cofrinhoxp_dev}
+      TZ: UTC
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cofrinhoxp -d cofrinhoxp"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      args:
+        APP_VERSION: ${APP_VERSION:-0.0.0-dev}
+        BUILD_SHA: ${BUILD_SHA:-}
+        COMMIT_TIMESTAMP: ${COMMIT_TIMESTAMP:-}
+    container_name: cofrinhoxp-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgres://cofrinhoxp:${POSTGRES_PASSWORD:-cofrinhoxp_dev}@postgres:5432/cofrinhoxp
+      DB_AUTO_INIT: "true"
+      JWT_SECRET: ${JWT_SECRET:?defina JWT_SECRET no arquivo .env da raiz}
+      JWT_EXPIRES_IN: 7d
+    ports:
+      - "3000:3000"
+
+volumes:
+  pgdata:

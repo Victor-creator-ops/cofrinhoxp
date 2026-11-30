@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "CofrinhoXP",
+    "slug": "cofrinhoxp",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0F1220",
+    "platforms": ["ios", "android"],
+    "android": { "package": "br.fatec.cofrinhoxp" },
+    "ios": { "bundleIdentifier": "br.fatec.cofrinhoxp" }
+  }
+}

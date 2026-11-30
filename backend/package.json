@@ -1,0 +1,40 @@
+{
+  "name": "cofrinhoxp-backend",
+  "version": "1.0.0",
+  "private": true,
+  "author": "Victor Gabriel Feitosa",
+  "description": "API do CofrinhoXP - finanças pessoais gamificadas com otimização de aportes via Programação Linear (PostgreSQL)",
+  "main": "src/server.ts",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "seed": "tsx src/seed.ts",
+    "db:init": "tsx src/scripts/dbInit.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test:strategies": "tsx src/strategies/selfTest.ts",
+    "test:db": "tsx src/scripts/dbSelfTest.ts",
+    "telemetry:event": "tsx src/scripts/registrarEvento.ts"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "javascript-lp-solver": "^0.4.24",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.23.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/jsonwebtoken": "^9.0.7",
+    "@types/node": "^22.10.5",
+    "@types/pg": "^8.23.1"
+  }
+}
