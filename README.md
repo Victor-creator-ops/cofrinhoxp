@@ -12,10 +12,11 @@ Projeto acadêmico desenvolvido no curso de Análise e Desenvolvimento de Sistem
 
 ## Integrantes
 
-| Nome | Função |
-| --- | --- |
-| Victor Gabriel Feitosa | Desenvolvimento (backend, banco de dados, aplicativo móvel, DevOps) e documentação |
-| _Adicione aqui os demais integrantes do grupo_ | |
+| Nome                   |
+| ---------------------- |
+| Adriana Leite          |
+| Rafael Magalhães       |
+| Victor Gabriel Feitosa |
 
 ## Sumário
 
@@ -76,13 +77,13 @@ O modelo é resolvido pelo método Simplex (biblioteca `javascript-lp-solver`) n
 
 ## Gamificação
 
-| Regra | Valor |
-| --- | --- |
-| XP por depósito | 10 XP a cada R$ 100,00 completos + 25 XP de bônus por aporte |
-| Nível | `floor(xp / 200) + 1` |
-| Sequência (streak) | dias consecutivos com aporte (fuso `America/Sao_Paulo`) |
-| Medalhas | `PRIMEIRO_APORTE` e `META_CONCLUIDA` |
-| Bônus do otimizador | +50 XP ao aplicar uma otimização |
+| Regra               | Valor                                                        |
+| ------------------- | ------------------------------------------------------------ |
+| XP por depósito     | 10 XP a cada R$ 100,00 completos + 25 XP de bônus por aporte |
+| Nível               | `floor(xp / 200) + 1`                                        |
+| Sequência (streak)  | dias consecutivos com aporte (fuso `America/Sao_Paulo`)      |
+| Medalhas            | `PRIMEIRO_APORTE` e `META_CONCLUIDA`                         |
+| Bônus do otimizador | +50 XP ao aplicar uma otimização                             |
 
 As regras de cada depósito são aplicadas **dentro do banco**, por função, trigger e stored procedure, para que valham independentemente de qual cliente grave os dados.
 
@@ -96,22 +97,22 @@ Aplicativo (Expo) ──HTTP/JSON──> API Express ──SQL parametrizado─�
                               └── observers (EventBus)
 ```
 
-| Padrão | Onde | Para quê |
-| --- | --- | --- |
-| **Repository** | `backend/src/repositories` | isola o acesso ao PostgreSQL (SQL parametrizado) |
-| **Strategy** | `backend/src/strategies` | troca o algoritmo de alocação sem mudar o serviço |
-| **Observer** | `backend/src/observers` | reage a eventos de domínio (bônus de XP, telemetria) |
+| Padrão         | Onde                       | Para quê                                             |
+| -------------- | -------------------------- | ---------------------------------------------------- |
+| **Repository** | `backend/src/repositories` | isola o acesso ao PostgreSQL (SQL parametrizado)     |
+| **Strategy**   | `backend/src/strategies`   | troca o algoritmo de alocação sem mudar o serviço    |
+| **Observer**   | `backend/src/observers`    | reage a eventos de domínio (bônus de XP, telemetria) |
 
 ## Banco de dados (PostgreSQL)
 
 Objetos programáveis em `./backend/database/schema.sql` (script idempotente, aplicado também no boot da API):
 
-| Objeto | Papel |
-| --- | --- |
-| `fn_calcular_nivel_xp(p_xp)` | calcula o nível a partir do XP (função imutável) |
-| `trg_apos_deposito` | após `INSERT` em `depositos`: atualiza saldo, XP, nível, streak, medalhas e `audit_logs` |
+| Objeto                                         | Papel                                                                                                   |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `fn_calcular_nivel_xp(p_xp)`                   | calcula o nível a partir do XP (função imutável)                                                        |
+| `trg_apos_deposito`                            | após `INSERT` em `depositos`: atualiza saldo, XP, nível, streak, medalhas e `audit_logs`                |
 | `sp_registrar_deposito(user, caixinha, valor)` | valida, trava a linha (`FOR UPDATE`), limita ao que falta para a meta, calcula o XP e insere o depósito |
-| `vw_ranking_e_progresso_usuarios` | ranking e progresso por usuário (`GET /api/ranking`) |
+| `vw_ranking_e_progresso_usuarios`              | ranking e progresso por usuário (`GET /api/ranking`)                                                    |
 
 Tabelas: `users`, `caixinhas`, `depositos`, `otimizacoes_log`, `audit_logs` e `telemetry_events`. Todas as consultas dos repositórios usam parâmetros posicionais (`$1, $2, ...`).
 
@@ -230,19 +231,19 @@ Verificações realizadas: compilação estrita do backend e do mobile; testes d
 
 Prefixo `/api`. Rotas marcadas com 🔒 exigem `Authorization: Bearer <token>`.
 
-| Método | Rota | Descrição |
-| --- | --- | --- |
-| POST | `/auth/register` | cria usuário |
-| POST | `/auth/login` | autentica e devolve o token |
-| GET | `/me` 🔒 | perfil, XP, nível, streak e medalhas |
-| GET | `/caixinhas` 🔒 | lista as caixinhas |
-| POST | `/caixinhas` 🔒 | cria caixinha |
-| DELETE | `/caixinhas/:id` 🔒 | remove caixinha |
-| POST | `/caixinhas/:id/depositar` 🔒 | registra depósito |
-| POST | `/otimizar` 🔒 | calcula a divisão ótima para um orçamento |
-| POST | `/otimizar/aplicar` 🔒 | aplica a otimização (`{ "logId": "<uuid>" }`, +50 XP) |
-| GET | `/ranking` 🔒 | ranking de usuários |
-| GET | `/metrics/devops?dias=30` 🔒 | métricas DORA e de produto |
+| Método | Rota                          | Descrição                                             |
+| ------ | ----------------------------- | ----------------------------------------------------- |
+| POST   | `/auth/register`              | cria usuário                                          |
+| POST   | `/auth/login`                 | autentica e devolve o token                           |
+| GET    | `/me` 🔒                      | perfil, XP, nível, streak e medalhas                  |
+| GET    | `/caixinhas` 🔒               | lista as caixinhas                                    |
+| POST   | `/caixinhas` 🔒               | cria caixinha                                         |
+| DELETE | `/caixinhas/:id` 🔒           | remove caixinha                                       |
+| POST   | `/caixinhas/:id/depositar` 🔒 | registra depósito                                     |
+| POST   | `/otimizar` 🔒                | calcula a divisão ótima para um orçamento             |
+| POST   | `/otimizar/aplicar` 🔒        | aplica a otimização (`{ "logId": "<uuid>" }`, +50 XP) |
+| GET    | `/ranking` 🔒                 | ranking de usuários                                   |
+| GET    | `/metrics/devops?dias=30` 🔒  | métricas DORA e de produto                            |
 
 Fora do prefixo, `GET /health` informa que a API está de pé.
 
@@ -278,7 +279,3 @@ O `npm run seed` insere telemetria simulada (marcada com `simulado: true`) para 
 - O modelo de otimização é linear e de um único mês (sem juros, inflação ou prazos).
 - Não há renovação nem revogação de tokens, e os endpoints de métricas e ranking exigem login, mas não perfil de administrador.
 - Aplicar uma otimização executa um depósito por transação; uma falha no meio pode deixar a aplicação parcial.
-
-## Autoria
-
-Desenvolvido por Victor Gabriel Feitosa e colegas de grupo, FATEC Indaiatuba, 2026.
